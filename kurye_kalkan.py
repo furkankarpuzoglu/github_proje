@@ -25,7 +25,13 @@ sayac = {"düşme": 0, "ani fren": 0, "normal": 0}  # Her etiketten kaç tane va
 bozuk_satir = 0
 en_buyuk, en_buyuk_satir = 0.0, 0
 
-with open(dosya, newline="") as f:
+# Dosya yoksa anlaşılır bir mesaj ver ve dur.
+try:
+    f = open(dosya, newline="")
+except FileNotFoundError:
+    sys.exit(f"Hata: '{dosya}' dosyası bulunamadı.")
+
+with f:
     okuyucu = csv.reader(f)
     next(okuyucu, None)  # İlk satır başlık (zaman,x,y,z), sayma.
     for satir in okuyucu:
@@ -39,6 +45,12 @@ with open(dosya, newline="") as f:
         if buyukluk > en_buyuk:
             en_buyuk, en_buyuk_satir = buyukluk, satir_sayisi
         sayac[etiketle(buyukluk)] += 1
+
+# Boş dosya ya da hiç geçerli satır yoksa çökme, anlamlı mesaj ver.
+if satir_sayisi == 0:
+    sys.exit(f"Uyarı: '{dosya}' boş, incelenecek veri satırı yok.")
+if satir_sayisi == bozuk_satir:
+    sys.exit(f"Uyarı: '{dosya}' içindeki {bozuk_satir} satırın hepsi bozuk, geçerli veri yok.")
 
 print("--- KuryeKalkan Özeti ---")
 print("Satır sayısı:", satir_sayisi)

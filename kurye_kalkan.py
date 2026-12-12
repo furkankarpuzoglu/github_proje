@@ -1,4 +1,4 @@
-# KuryeKalkan MVP - Görev 2: Her satır için ivme büyüklüğünü hesapla.
+# KuryeKalkan MVP - Görev 3: Her satırı düşme / ani fren / normal diye etiketle.
 # Kullanım: python3 kurye_kalkan.py veri/ornek.csv
 import csv
 import math
@@ -6,6 +6,19 @@ import sys
 
 # Dosya yolu komut satırından gelir, verilmezse örnek dosya kullanılır.
 dosya = sys.argv[1] if len(sys.argv) > 1 else "veri/ornek.csv"
+
+# Eşik değerleri (m/s²). Durgun telefon yaklaşık 9.8 gösterir (yer çekimi).
+DUSME_ESIGI = 25.0  # Bunun üstü: düşme
+FREN_ESIGI = 13.0   # Bunun üstü (düşme değilse): ani fren
+
+
+def etiketle(buyukluk):
+    if buyukluk > DUSME_ESIGI:
+        return "düşme"
+    if buyukluk > FREN_ESIGI:
+        return "ani fren"
+    return "normal"
+
 
 satir_sayisi = 0
 bozuk_satir = 0
@@ -24,6 +37,9 @@ with open(dosya, newline="") as f:
         buyukluk = math.sqrt(x * x + y * y + z * z)  # √(x² + y² + z²)
         if buyukluk > en_buyuk:
             en_buyuk, en_buyuk_satir = buyukluk, satir_sayisi
+        etiket = etiketle(buyukluk)
+        if etiket != "normal":  # Sadece dikkat çeken olayları göster.
+            print(f"Satır {satir_sayisi}: {etiket} ({buyukluk:.2f} m/s²)")
 
 print("Satır sayısı:", satir_sayisi)
 print("Bozuk satır:", bozuk_satir)

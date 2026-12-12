@@ -1,4 +1,4 @@
-# KuryeKalkan MVP - Görev 3: Her satırı düşme / ani fren / normal diye etiketle.
+# KuryeKalkan MVP - CSV'deki ivme verisinden düşme / ani fren / normal olaylarını sayar.
 # Kullanım: python3 kurye_kalkan.py veri/ornek.csv
 import csv
 import math
@@ -21,6 +21,7 @@ def etiketle(buyukluk):
 
 
 satir_sayisi = 0
+sayac = {"düşme": 0, "ani fren": 0, "normal": 0}  # Her etiketten kaç tane var
 bozuk_satir = 0
 en_buyuk, en_buyuk_satir = 0.0, 0
 
@@ -37,10 +38,11 @@ with open(dosya, newline="") as f:
         buyukluk = math.sqrt(x * x + y * y + z * z)  # √(x² + y² + z²)
         if buyukluk > en_buyuk:
             en_buyuk, en_buyuk_satir = buyukluk, satir_sayisi
-        etiket = etiketle(buyukluk)
-        if etiket != "normal":  # Sadece dikkat çeken olayları göster.
-            print(f"Satır {satir_sayisi}: {etiket} ({buyukluk:.2f} m/s²)")
+        sayac[etiketle(buyukluk)] += 1
 
+print("--- KuryeKalkan Özeti ---")
 print("Satır sayısı:", satir_sayisi)
-print("Bozuk satır:", bozuk_satir)
+print("Bozuk satır (atlandı):", bozuk_satir)
+for etiket, adet in sayac.items():
+    print(f"{etiket.capitalize()}: {adet}")
 print(f"En büyük ivme: {en_buyuk:.2f} m/s² (satır {en_buyuk_satir})")
